@@ -3,7 +3,8 @@ package io.github.scontreraslopez;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource; //Se me olvidó añadiros este import en el starting
 import static org.junit.jupiter.api.Assertions.*;
 
 
@@ -11,10 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * Esta es una solución propuesta
  * Algunas cosas son MUY mejorables,
- * por ejemplo separar:
+ * por ejemplo:
  * 1. Para BVA tests separados con nombres descriptivos
  * kmAMillas_conValorPositivo_devuelveConversionCorrecta(), kmAMillas_conCero_devuelveCero() , kmAMillas_conValorNegativo_lanzaExcepcion
- * y/o usar @ParameterizedTest en los tests del mismo tipo.
+ * 2. y/o usar @ParameterizedTest en los tests del mismo tipo.
  *
  * Pero para sepáis lo mínimo que se espera en el examen.
  *
@@ -113,9 +114,12 @@ class ConversorUnidadesTest {
     @Test
     void celsiusAFahrenheit() {
         // MEJORABLE: mismo problema, idealmente un @Test por caso o @ParameterizedTest.
-        // celsiusAFahrenheit no lanza excepción → BVA se centra en valores notables.
+        // celsiusAFahrenheit no lanza excepción por lo que BVA se centra en valores notables.
 
-        // -40.0: único punto donde Celsius == Fahrenheit (frontera matemática especial)
+        // Aquí no hay ninguna frontera especial por lo que lo normal es probar, para la entrada:
+        // negativo, cero, positivo
+
+        // Caso entrada negativa
         // Given: -40 °C
         double celsiusMenosCuarenta = -40.0;
         double fahrenheitEsperadoMenosCuarenta = -40.0;
@@ -124,7 +128,7 @@ class ConversorUnidadesTest {
         // Then: -40 °F
         assertEquals(fahrenheitEsperadoMenosCuarenta, resultadoMenosCuarenta, 0.0001);
 
-        // 0.0: punto de congelación del agua
+        // Caso entrada cero
         // Given: 0 °C
         double celsiusCero = 0.0;
         double fahrenheitEsperadoCero = 32.0;
@@ -133,7 +137,7 @@ class ConversorUnidadesTest {
         // Then: 32 °F
         assertEquals(fahrenheitEsperadoCero, resultadoCero, 0.0001);
 
-        // 100.0: punto de ebullición del agua
+        // Caso entrada positivo
         // Given: 100 °C
         double celsiusCien = 100.0;
         double fahrenheitEsperadoCien = 212.0;
@@ -143,9 +147,24 @@ class ConversorUnidadesTest {
         assertEquals(fahrenheitEsperadoCien, resultadoCien, 0.0001);
     }
 
-    // MEJORABLE: separar en dos @ParameterizedTest: uno para negativos (→ true) y otro para positivos (→ false)
+    // MEJORABLE: separar en dos @ParameterizedTest:
+    // uno para negativos (true)
+    // y otro para positivos (false)
     @ParameterizedTest
-    @ValueSource(doubles = {-1.0, -0.001, -100.0})
+    @CsvSource({
+            "-1.0, true", // -1 es negativo
+            "0.0, false", // 0 no es negativo
+            "1.0, false"}) // 1 no es negativoº
+    void esNegativo_variosValores_devuelveEsperado(double valor, boolean esperado) {
+        boolean resultado = conversor.esNegativo(valor);
+        assertEquals(esperado, resultado);
+    }
+
+
+    //Estos no se pedían pero los dejo como referencia
+    @ParameterizedTest
+    @ValueSource(doubles = {
+            -1.0, -0.001, -100.0})
     void esNegativo_conValoresNegativos_devuelveTrue(double valor) {
         // Given: valor negativo (parametrizado — JUnit inyecta cada valor del @ValueSource)
         // When: compruebo si es negativo
@@ -163,4 +182,6 @@ class ConversorUnidadesTest {
         // Then: debe devolver false
         assertFalse(resultado);
     }
+
+
 }
